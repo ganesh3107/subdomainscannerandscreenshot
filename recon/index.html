@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Domain Recon</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #111827;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+        }
+
+        #left {
+            width: 300px;
+            min-width: 260px;
+            background: #1f2937;
+            border-right: 1px solid #374151;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        #right {
+            flex: 1;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #111827;
+            color: white;
+            border: 1px solid #4b5563;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 12px;
+            border-bottom: 1px solid #374151;
+        }
+
+        li a {
+            color: #93c5fd;
+            text-decoration: none;
+            display: block;
+        }
+
+        li:hover {
+            background: #374151;
+        }
+
+        .preview {
+            width: 100%;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .muted {
+            color: #9ca3af;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="left">
+
+    <h2>Domain Recon</h2>
+
+    <form method="POST" action="{% url 'start_scan' %}">
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="domain"
+            placeholder="example.com"
+            required
+        >
+
+        <button type="submit">Start Scan</button>
+    </form>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <hr>
+
+    <h3>Scans</h3>
+
+    <ul>
+        {% for scan in scans %}
+            <li>
+                <a href="/?scan={{ scan.id }}">
+                    {{ scan.domain }}
+                </a>
+                <small class="muted">
+                    {{ scan.hosts|length }} domains
+                </small>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if selected %}
+        <hr>
+        <h3>Discovered domains</h3>
+
+        <ul>
+            {% for host in selected.hosts %}
+                <li>
+                    <a href="/?scan={{ selected.id }}&host={{ host|urlencode }}">
+                        {{ host }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+</div>
+
+<div id="right">
+
+    <h2>Screenshot Viewer</h2>
+
+    {% if screenshot %}
+        <h3>{{ request.GET.host }}</h3>
+
+        <div class="preview">
+            <img src="{{ MEDIA_URL }}{{ screenshot }}"
+                 alt="Website screenshot">
+        </div>
+
+    {% else %}
+        <p class="muted">
+            Select a discovered domain from the left panel
+            to view its screenshot.
+        </p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
